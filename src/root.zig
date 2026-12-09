@@ -38,7 +38,7 @@ pub const framebuffer_request_id: [4]u64 = common_magic ++ .{
 pub const FramebufferRequest = extern struct {
     id: [4]u64,
     revision: u64,
-    response: *FramebufferResponse,
+    response: ?*FramebufferResponse,
 };
 
 pub const FramebufferResponse = extern struct {
