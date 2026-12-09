@@ -353,6 +353,26 @@ pub const MpInfo = switch (arch) {
 
 pub const GotoAddress = *const fn (*MpInfo) callconv(.c) void;
 
+pub const riscv_bsp_hartid_request_id: [4]u64 = common_magic ++ .{
+    0x1369359f025525f9,
+    0x2ff2a56178391bb6,
+};
+
+pub const RiscvBspHartidRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*RiscvBspHartidResponse,
+
+    pub fn getResponse(self: *const volatile RiscvBspHartidRequest) ?*RiscvBspHartidResponse {
+        return self.response;
+    }
+};
+
+pub const RiscvBspHartidResponse = extern struct {
+    revision: u64,
+    bsp_hartid: u64,
+};
+
 pub const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
