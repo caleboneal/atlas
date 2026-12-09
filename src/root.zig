@@ -51,6 +51,92 @@ pub const BootloaderInfoResponse = extern struct {
     version: [*:0]u8,
 };
 
+pub const executable_cmdline_request_id: [4]u64 = common_magic ++ .{
+    0x4b161536e598651e,
+    0xb390ad4a2f1f303a,
+};
+
+pub const ExecutableCmdlineRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*ExecutableCmdlineResponse,
+
+    pub fn getResponse(self: *const volatile ExecutableCmdlineRequest) ?*ExecutableCmdlineResponse {
+        return self.response;
+    }
+};
+
+pub const ExecutableCmdlineResponse = extern struct {
+    revision: u64,
+    cmdline: [*:0]u8,
+};
+
+pub const firmware_type_request_id: [4]u64 = common_magic ++ .{
+    0x8c2f75d90bef28a8,
+    0x7045a4688eac00c3,
+};
+
+pub const FirmwareTypeRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: *FirmwareTypeResponse,
+
+    pub fn getResponse(self: *const volatile FirmwareTypeRequest) ?*FirmwareTypeResponse {
+        return self.response;
+    }
+};
+
+pub const FirmwareTypeResponse = extern struct {
+    revision: u64,
+    firmware_type: u64,
+};
+
+pub const firmware_type_x86bios = 0;
+pub const firmware_type_efi32 = 1;
+pub const firmware_type_efi64 = 2;
+pub const firmware_type_sbi = 3;
+
+pub const stack_size_request_id: [4]u64 = common_magic ++ .{
+    0x224ef0460a8e8926,
+    0xe1cb0fc25f46ea3d,
+};
+
+pub const StackSizeRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*StackSizeResponse,
+    /// Requested stack size in bytes
+    stack_size: u64,
+
+    pub fn getResponse(self: *const volatile StackSizeRequest) ?*StackSizeResponse {
+        return self.response;
+    }
+};
+
+pub const StackSizeResponse = extern struct {
+    revision: u64,
+};
+
+pub const hhdm_request_id: [4]u64 = common_magic ++ .{
+    0x48dcf1cb8ad2b852,
+    0x63984e959a98244b,
+};
+
+pub const HddmRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*HddmResponse,
+
+    pub fn getResponse(self: *const volatile HddmRequest) ?*HddmResponse {
+        return self.response;
+    }
+};
+
+pub const HddmResponse = extern struct {
+    revision: u64,
+    offset: u64,
+};
+
 pub const framebuffer_request_id: [4]u64 = common_magic ++ .{
     0x9d5827dcd881dd75,
     0xa3148604f6fab11b,
