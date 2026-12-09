@@ -432,6 +432,26 @@ pub const EntryPointResponse = extern struct {
     revision: u64,
 };
 
+pub const executable_file_request_id = common_magic ++ .{
+    0xad97e90e83f1ed67,
+    0x31eb5d1c5ff23b69,
+};
+
+pub const ExecutableFileRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*ExecutableFileResponse,
+
+    pub fn getResponse(self: *const volatile ExecutableFileRequest) ?*ExecutableFileResponse {
+        return self.response;
+    }
+};
+
+pub const ExecutableFileResponse = extern struct {
+    revision: u64,
+    executable_file: *File,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
