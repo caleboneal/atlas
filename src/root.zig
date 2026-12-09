@@ -410,6 +410,28 @@ pub const MemmapEntry = extern struct {
     type: u64,
 };
 
+pub const entry_point_request_id = common_magic ++ .{
+    0x13d86c035a1cd3e1,
+    0x2b0caa89d8f3026a,
+};
+
+pub const EntryPoint = *const fn () callconv(.c) void;
+
+pub const EntryPointRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*EntryPointResponse,
+    entry: EntryPoint,
+
+    pub fn getResponse(self: *const volatile EntryPointRequest) ?*EntryPointResponse {
+        return self.response;
+    }
+};
+
+pub const EntryPointResponse = extern struct {
+    revision: u64,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
