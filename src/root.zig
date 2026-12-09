@@ -452,6 +452,36 @@ pub const ExecutableFileResponse = extern struct {
     executable_file: *File,
 };
 
+pub const module_request_id = common_magic ++ .{
+    0x3e7e279702be32af,
+    0xca1c4f3bd1280cee,
+};
+
+pub const internal_module_required = 1 << 0;
+pub const internal_module_compressed = 1 << 1;
+
+pub const InternalModule = extern struct {
+    path: [*:0]u8,
+    string: [*:0]u8,
+    flags: u64,
+};
+
+pub const ModuleRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*ModuleResponse,
+
+    pub fn getResponse(self: *const volatile ModuleRequest) ?*ModuleResponse {
+        return self.response;
+    }
+};
+
+pub const ModuleResponse = extern struct {
+    revision: u64,
+    module_count: u64,
+    modules: [*]*File,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
