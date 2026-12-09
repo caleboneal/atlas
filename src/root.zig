@@ -44,7 +44,7 @@ pub const FramebufferRequest = extern struct {
 pub const FramebufferResponse = extern struct {
     revision: u64,
     framebuffer_count: u64,
-    limine_framebuffer: [*]*Framebuffer,
+    framebuffers: [*]*Framebuffer,
 };
 
 pub const framebuffer_rgb = 1;
