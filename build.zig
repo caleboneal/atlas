@@ -14,5 +14,7 @@ pub fn build(b: *std.Build) void {
         },
     );
 
-    _ = atlas;
+    const tests = b.addTest(.{ .root_module = atlas });
+    const test_step = b.step("test", "run unit tests");
+    test_step.dependOn(&b.addRunArtifact(tests).step);
 }

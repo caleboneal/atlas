@@ -67,7 +67,7 @@ pub const Framebuffer = extern struct {
     green_mask_shift: u8,
     blue_mask_size: u8,
     blue_mask_shift: u8,
-    unused: u8[7],
+    unused: [7]u8,
     edid_size: u64,
     edid: ?*anyopaque,
 
@@ -92,3 +92,9 @@ pub const VideoMode = extern struct {
     blue_mask_size: u8,
     blue_mask_shift: u8,
 };
+
+test {
+    std.testing.refAllDecls(@This());
+}
+
+const std = @import("std");
