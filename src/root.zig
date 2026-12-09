@@ -204,6 +204,53 @@ pub const VideoMode = extern struct {
     blue_mask_shift: u8,
 };
 
+pub const paging_mode_request_id: [4]u64 = common_magic ++ .{
+    0x95c1a0edab0944cb,
+    0xa4e5cb3842f7488a,
+};
+
+pub const PagingModeRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*PagingModeResponse,
+    mode: u64,
+    max_mode: u64,
+    min_mode: u64,
+
+    pub fn getResponse(self: *const volatile PagingModeRequest) ?*PagingModeResponse {
+        return self.response;
+    }
+};
+
+pub const PagingModeResponse = extern struct {
+    revision: u64,
+    mode: u64,
+};
+
+pub const paging_mode_x86_64_4lvl = 0;
+pub const paging_mode_x86_64_5lvl = 1;
+
+pub const paging_mode_x86_64_default = paging_mode_x86_64_4lvl;
+pub const paging_mode_x86_64_min = paging_mode_x86_64_4lvl;
+
+pub const paging_mode_aarch64_4lvl = 0;
+pub const paging_mode_aarch64_5lvl = 1;
+
+pub const paging_mode_aarch64_default = paging_mode_aarch64_4lvl;
+pub const paging_mode_aarch64_min = paging_mode_aarch64_4lvl;
+
+pub const paging_mode_riscv_sv39 = 0;
+pub const paging_mode_riscv_sv48 = 1;
+pub const paging_mode_riscv_sv57 = 2;
+
+pub const paging_mode_riscv_default = paging_mode_riscv_sv48;
+pub const paging_mode_riscv_min = paging_mode_riscv_sv39;
+
+pub const paging_mode_loongarch_4lvl = 0;
+
+pub const paging_mode_loongaarch_default = paging_mode_loongarch_4lvl;
+pub const paging_mode_loongaarch_min = paging_mode_loongarch_4lvl;
+
 test {
     std.testing.refAllDecls(@This());
 }
