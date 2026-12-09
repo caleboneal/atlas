@@ -30,6 +30,27 @@ pub const BaseRevision = extern struct {
     }
 };
 
+pub const bootloader_info_request_id: [4]u64 = common_magic ++ .{
+    0xf55038d8e2a1202f,
+    0x279426fcf5f59740,
+};
+
+pub const BootloaderInfoRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*BootloaderInfoResponse = null,
+
+    pub fn getResponse(self: *const volatile BootloaderInfoRequest) ?*BootloaderInfoResponse {
+        return self.response;
+    }
+};
+
+pub const BootloaderInfoResponse = extern struct {
+    revision: u64,
+    name: [*:0]u8,
+    version: [*:0]u8,
+};
+
 pub const framebuffer_request_id: [4]u64 = common_magic ++ .{
     0x9d5827dcd881dd75,
     0xa3148604f6fab11b,
