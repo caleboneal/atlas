@@ -38,7 +38,11 @@ pub const framebuffer_request_id: [4]u64 = common_magic ++ .{
 pub const FramebufferRequest = extern struct {
     id: [4]u64,
     revision: u64,
-    response: ?*FramebufferResponse,
+    response: ?*FramebufferResponse = null,
+
+    pub fn getResponse(self: *const volatile FramebufferRequest) ?*FramebufferResponse {
+        return self.response;
+    }
 };
 
 pub const FramebufferResponse = extern struct {
@@ -83,7 +87,7 @@ pub const VideoMode = extern struct {
     pitch: u64,
     width: u64,
     height: u64,
-    bpp: u64,
+    bpp: u16,
     memory_model: u8,
     red_mask_size: u8,
     red_mask_shift: u8,
