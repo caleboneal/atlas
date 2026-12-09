@@ -47,11 +47,11 @@ pub const FramebufferResponse = extern struct {
     limine_framebuffer: [*]*Framebuffer,
 };
 
-const framebuffer_rgb = 1;
-const framebuffer_rotate_0 = 0;
-const framebuffer_rotate_90 = 1;
-const framebuffer_rotate_180 = 2;
-const framebuffer_rotate_270 = 3;
+pub const framebuffer_rgb = 1;
+pub const framebuffer_rotate_0 = 0;
+pub const framebuffer_rotate_90 = 1;
+pub const framebuffer_rotate_180 = 2;
+pub const framebuffer_rotate_270 = 3;
 
 pub const Framebuffer = extern struct {
     address: *anyopaque,
