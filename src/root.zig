@@ -373,7 +373,44 @@ pub const RiscvBspHartidResponse = extern struct {
     bsp_hartid: u64,
 };
 
-pub const arch = switch (builtin.target.cpu.arch) {
+pub const memmap_request_id: [4]u64 = common_magic ++ .{
+    0x67cf3d9d378a806f,
+    0xe304acdfc50c3c62,
+};
+
+pub const MemmapRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*MemmapResponse,
+
+    pub fn getResponse(self: *const volatile MemmapRequest) ?*MemmapResponse {
+        return self.response;
+    }
+};
+
+pub const MemmapResponse = extern struct {
+    revision: u64,
+    entry_count: u64,
+    entries: [*]*MemmapEntry,
+};
+
+pub const memmap_usable = 0;
+pub const memmap_reserved = 1;
+pub const memmap_acpi_reclaimable = 2;
+pub const memmap_acpi_nvs = 3;
+pub const memmap_bad_memory = 4;
+pub const memmap_bootloader_reclaimable = 5;
+pub const memmap_executable_and_modules = 6;
+pub const memmap_framebuffer = 7;
+pub const memap_reserved_mapped = 8;
+
+pub const MemmapEntry = extern struct {
+    base: u64,
+    length: u64,
+    type: u64,
+};
+
+const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
 };
