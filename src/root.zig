@@ -593,6 +593,28 @@ pub const EfiMemapResponse = extern struct {
     desc_version: u64,
 };
 
+pub const date_at_boot_request_id: [4]u64 = common_magic ++ .{
+    0x502746e184c088aa,
+    0xfbc5ec83e6327893,
+};
+
+pub const DateAtBootRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*DateAtBootResponse,
+
+    pub fn getResponse(self: *const volatile DateAtBootRequest) ?*DateAtBootResponse {
+        return self.response;
+    }
+};
+
+pub const DateAtBootResponse = extern struct {
+    revision: u64,
+    /// The UNIX timestamp, in seconds, taken from the system RTC, representing the date and time
+    /// of boot.
+    timestamp: i64,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
