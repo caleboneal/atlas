@@ -788,6 +788,29 @@ pub const EntropyResponse = extern struct {
     values: [*]u64,
 };
 
+pub const Uuid = extern struct { a: u32, b: u16, c: u16, d: [8]u8 };
+
+pub const media_type_generic = 0;
+pub const media_type_optical = 1;
+pub const media_type_tftp = 2;
+
+pub const File = extern struct {
+    revision: u64,
+    address: *u64,
+    size: u64,
+    path: [*:0]u8,
+    string: [*:0]u8,
+    media_type: u32,
+    unused: u32,
+    tftp_ipv4: [4]u8,
+    tftp_port: u32,
+    partition_index: u32,
+    mbr_disk_id: u32,
+    gpt_disk_uuid: Uuid,
+    gpt_part_uuid: Uuid,
+    part_uuid: Uuid,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
