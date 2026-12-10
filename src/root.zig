@@ -636,6 +636,26 @@ pub const ExecutableAddressResponse = extern struct {
     virtual_base: u64,
 };
 
+pub const device_tree_blob_request_id: [4]u64 = common_magic ++ .{
+    0xb40ddb48fb54bac7,
+    0x545081493f81ffb7,
+};
+
+pub const DeviceTreeBlobRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*DeviceTreeBlobResponse,
+
+    pub fn getResponse(self: *const volatile DeviceTreeBlobRequest) ?*DeviceTreeBlobResponse {
+        return self.response;
+    }
+};
+
+pub const DeviceTreeBlobResponse = extern struct {
+    revision: u64,
+    device_tree_blob: *anyopaque,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
