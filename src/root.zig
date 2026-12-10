@@ -317,6 +317,7 @@ pub const MpResponse = switch (arch) {
         cpu_count: u64,
         cpus: [*]*MpInfo,
     },
+    else => undefined,
 };
 
 pub const MpInfo = switch (arch) {
@@ -349,6 +350,7 @@ pub const MpInfo = switch (arch) {
         goto_address: GotoAddress,
         extra_argument: u64,
     },
+    else => undefined,
 };
 
 pub const GotoAddress = *const fn (*MpInfo) callconv(.c) void;
@@ -542,6 +544,31 @@ pub const EfiSystemTableResponse = extern struct {
     revision: u64,
     address: *anyopaque,
 };
+
+pub const tpm_event_log_request_id: [4]u64 = common_magic ++ .{
+    0x98e094fc7e76e979,
+    0xee8d8775c54e1d1f,
+};
+
+pub const TpmEventLogRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*TpmEventLogResponse,
+
+    pub fn getResponse(self: *const volatile TpmEventLogRequest) ?*TpmEventLogResponse {
+        return self.response;
+    }
+};
+
+pub const TpmEventLogResponse = extern struct {
+    revision: u64,
+    format: u64,
+    size: u64,
+    address: *anyopaque,
+};
+
+pub const tpm_event_log_format_tcg_1_2 = 1;
+pub const tpm_event_log_format_tcg_2 = 2;
 
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
