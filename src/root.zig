@@ -680,6 +680,25 @@ pub const BootloaderPerformanceResponse = extern struct {
     exec_usec: u64,
 };
 
+pub const x86_64_keep_iommu_request_id: [4]u64 = common_magic ++ .{
+    0x8ebaabe51f490179,
+    0x2aa86a59ffb4ab0f,
+};
+
+pub const X86_64KeepIommuRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*X86_64KeepIommuResponse,
+
+    pub fn getResponse(self: *const volatile X86_64KeepIommuRequest) ?*X86_64KeepIommuResponse {
+        return self.response;
+    }
+};
+
+pub const X86_64KeepIommuResponse = extern struct {
+    revision: u64,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
