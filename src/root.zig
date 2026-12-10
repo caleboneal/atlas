@@ -699,6 +699,26 @@ pub const X86_64KeepIommuResponse = extern struct {
     revision: u64,
 };
 
+pub const tsc_counter_request_id: [4]u64 = common_magic ++ .{
+    0x10f2ee1d87d195e4,
+    0xf747a2b78f6ddb31,
+};
+
+pub const TscFrequencyRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*TscFrequencyResponse,
+
+    pub fn getResponse(self: *const volatile TscFrequencyRequest) ?*TscFrequencyResponse {
+        return self.response;
+    }
+};
+
+pub const TscFrequencyResponse = extern struct {
+    revision: u64,
+    frequency: u64,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
