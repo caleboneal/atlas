@@ -615,6 +615,27 @@ pub const DateAtBootResponse = extern struct {
     timestamp: i64,
 };
 
+pub const executable_address_request_id: [4]u64 = common_magic ++ .{
+    0x71ba76863cc55f63,
+    0xb2644a48c516a487,
+};
+
+pub const ExecutableAddressRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*ExecutableAddressResponse,
+
+    pub fn getResponse(self: *const volatile ExecutableAddressRequest) ?*ExecutableAddressResponse {
+        return self.response;
+    }
+};
+
+pub const ExecutableAddressResponse = extern struct {
+    revision: u64,
+    physical_base: u64,
+    virtual_base: u64,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
