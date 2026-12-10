@@ -1,5 +1,41 @@
-//! Limine boot protocol bindings
-//! https://github.com/limine-bootloader/limine-protocl/blob/trunk/PROTOCOL.md
+//! ## [Limine boot protocol](https://github.com/limine-bootloader/limine-protocol/blob/trunk/PROTOCOL.md) bindings
+//!
+//! ### General Notes
+//!
+//! The "executable" is the kernel or otherwise the freestanding application being loaded by the
+//! Limine boot protocol compliant bootloader.
+//!
+//! The Limine boot protocol does not enforce any specific executable binary format to use, though
+//! ELF is strongly recommended.
+//!
+//! Only 64-bit, Little Endian machines are supported or will be supported in the future.
+//!
+//! All pointers are 64-bit wide. All non-NULL pointers point to the object with the Higher Half
+//! Direct Map (HHDM) offset already added to them, unless otherwise noted.
+//!
+//! Unless explicitly specified otherwise, pointer fields in response structures, and elements of
+//! pointer arrays returned in responses, are non-NULL.
+//!
+//! Strings passed in or returned by protocol structures are 0-terminated ASCII strings unless
+//! otherwise noted.
+//!
+//! Bits in request flags fields not defined by this specification are reserved and must be set to
+//! zero by executables. Bits in response flags fields not defined by this specification are
+//! reserved and should be ignored by executables.
+//!
+//! All responses and associated data structures are placed in bootloader-reclaimable memory
+//! regions.
+//!
+//! The ABIs the Limine protocol uses and expects the executable to comply with are as follows:
+//!
+//!  -  x86-64: System V ABI without FP/SIMD
+//!  -  aarch64: AAPCS64 without FP/SIMD
+//!  -  riscv64: LP64 (soft-float)
+//!  -  loongarch64: LP64S (soft-float)
+//!
+//! The executable can internally use FP/SIMD, but when interfacing with the Limine boot protocol,
+//! the above are the expected ABIs.
+//!
 
 pub const common_magic: [2]u64 = .{ 0xc7b1dd30df4c8b88, 0x0a82e883a194f07b };
 
@@ -20,10 +56,6 @@ pub const BaseRevision = extern struct {
     magic: [2]u64 = .{ 0xf9562b2d5c95a6c8, 0x6a7b384944536bdc },
     revision: u64,
 
-    pub fn init(revision: u64) BaseRevision {
-        return .{ .revision = revision };
-    }
-
     /// After Limine processes the request, `revision` is set to 0 on success.
     pub fn isSupported(self: *const volatile BaseRevision) bool {
         return self.revision == 0;
@@ -36,7 +68,7 @@ pub const bootloader_info_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const BootloaderInfoRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = bootloader_info_request_id,
     revision: u64,
     response: ?*BootloaderInfoResponse = null,
 
@@ -57,7 +89,7 @@ pub const executable_cmdline_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const ExecutableCmdlineRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = executable_cmdline_request_id,
     revision: u64,
     response: ?*ExecutableCmdlineResponse,
 
@@ -77,7 +109,7 @@ pub const firmware_type_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const FirmwareTypeRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = firmware_type_request_id,
     revision: u64,
     response: *FirmwareTypeResponse,
 
@@ -102,7 +134,7 @@ pub const stack_size_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const StackSizeRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = stack_size_request_id,
     revision: u64,
     response: ?*StackSizeResponse,
     /// Requested stack size in bytes
@@ -123,7 +155,7 @@ pub const hhdm_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const HddmRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = hhdm_request_id,
     revision: u64,
     response: ?*HddmResponse,
 
@@ -143,7 +175,7 @@ pub const framebuffer_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const FramebufferRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = framebuffer_request_id,
     revision: u64,
     response: ?*FramebufferResponse = null,
 
@@ -210,7 +242,7 @@ pub const paging_mode_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const PagingModeRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = paging_mode_request_id,
     revision: u64,
     response: ?*PagingModeResponse,
     mode: u64,
@@ -277,7 +309,7 @@ pub const request_x86_64_x2apic = (1 << 0);
 ///  must not modify them; parked application processors use the `reserved` field internally,
 /// including to hold the bootloader-provided stack pointer
 pub const MpRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = mp_request_id,
     revision: u64,
     response: ?*MpResponse,
     /// Bit 0: Enables x2APIC, if possible (x86-64 only)
@@ -361,7 +393,7 @@ pub const riscv_bsp_hartid_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const RiscvBspHartidRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = riscv_bsp_hartid_request_id,
     revision: u64,
     response: ?*RiscvBspHartidResponse,
 
@@ -381,7 +413,7 @@ pub const memmap_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const MemmapRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = memmap_request_id,
     revision: u64,
     response: ?*MemmapResponse,
 
@@ -420,7 +452,7 @@ pub const entry_point_request_id: [4]u64 = common_magic ++ .{
 pub const EntryPoint = *const fn () callconv(.c) void;
 
 pub const EntryPointRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = entry_point_request_id,
     revision: u64,
     response: ?*EntryPointResponse,
     entry: EntryPoint,
@@ -440,7 +472,7 @@ pub const executable_file_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const ExecutableFileRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = executable_file_request_id,
     revision: u64,
     response: ?*ExecutableFileResponse,
 
@@ -469,7 +501,7 @@ pub const InternalModule = extern struct {
 };
 
 pub const ModuleRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = module_request_id,
     revision: u64,
     response: ?*ModuleResponse,
 
@@ -490,7 +522,7 @@ pub const rsdp_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const RsdpRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = rsdp_request_id,
     revision: u64,
     response: ?*RsdpResponse,
 
@@ -510,7 +542,7 @@ pub const smbios_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const SmbiosRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = smbios_request_id,
     revision: u64,
     response: ?*SmbiosResponse,
 
@@ -531,7 +563,7 @@ pub const efi_system_table_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const EfiSystemTableRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = efi_system_table_request_id,
     revision: u64,
     response: ?*EfiSystemTableResponse,
 
@@ -551,7 +583,7 @@ pub const tpm_event_log_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const TpmEventLogRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = tpm_event_log_request_id,
     revision: u64,
     response: ?*TpmEventLogResponse,
 
@@ -576,7 +608,7 @@ pub const efi_memmap_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const EfiMemapRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = efi_memmap_request_id,
     revision: u64,
     response: ?*EfiMemapResponse,
 
@@ -599,7 +631,7 @@ pub const date_at_boot_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const DateAtBootRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = date_at_boot_request_id,
     revision: u64,
     response: ?*DateAtBootResponse,
 
@@ -621,7 +653,7 @@ pub const executable_address_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const ExecutableAddressRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = executable_address_request_id,
     revision: u64,
     response: ?*ExecutableAddressResponse,
 
@@ -642,7 +674,7 @@ pub const device_tree_blob_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const DeviceTreeBlobRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = device_tree_blob_request_id,
     revision: u64,
     response: ?*DeviceTreeBlobResponse,
 
@@ -662,7 +694,7 @@ pub const bootloader_performance_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const BootloaderPerformanceRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = bootloader_performance_request_id,
     revision: u64,
     response: ?*BootloaderPerformanceResponse,
 
@@ -686,7 +718,7 @@ pub const x86_64_keep_iommu_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const X86_64KeepIommuRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = x86_64_keep_iommu_request_id,
     revision: u64,
     response: ?*X86_64KeepIommuResponse,
 
@@ -699,13 +731,13 @@ pub const X86_64KeepIommuResponse = extern struct {
     revision: u64,
 };
 
-pub const tsc_counter_request_id: [4]u64 = common_magic ++ .{
+pub const tsc_frequency_request_id: [4]u64 = common_magic ++ .{
     0x10f2ee1d87d195e4,
     0xf747a2b78f6ddb31,
 };
 
 pub const TscFrequencyRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = tsc_frequency_request_id,
     revision: u64,
     response: ?*TscFrequencyResponse,
 
@@ -725,7 +757,7 @@ pub const flanterm_fb_init_params_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const FlantermFbInitParamsRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = flanterm_fb_init_params_request_id,
     revision: u64,
     response: ?*FlantermFbInitParamsResponse,
 
@@ -772,7 +804,7 @@ pub const entropy_request_id: [4]u64 = common_magic ++ .{
 };
 
 pub const EntropyRequest = extern struct {
-    id: [4]u64,
+    id: [4]u64 = entropy_request_id,
     revision: u64,
     response: ?*EntropyResponse,
     value_count: u64,
