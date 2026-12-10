@@ -523,6 +523,26 @@ pub const SmbiosResponse = extern struct {
     entry_64: *anyopaque,
 };
 
+pub const efi_system_table_request_id: [4]u64 = common_magic ++ .{
+    0x5ceba5163eaaf6d6,
+    0x0a6981610cf65fcc,
+};
+
+pub const EfiSystemTableRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*EfiSystemTableResponse,
+
+    pub fn getRespones(self: *const volatile EfiSystemTableRequest) ?*EfiSystemTableResponse {
+        return self.response;
+    }
+};
+
+pub const EfiSystemTableResponse = extern struct {
+    revision: u64,
+    address: *anyopaque,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
