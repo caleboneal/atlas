@@ -570,6 +570,29 @@ pub const TpmEventLogResponse = extern struct {
 pub const tpm_event_log_format_tcg_1_2 = 1;
 pub const tpm_event_log_format_tcg_2 = 2;
 
+pub const efi_memmap_request_id: [4]u64 = common_magic ++ .{
+    0x7df62a431d6872d5,
+    0xa4fcdfb3e57306c8,
+};
+
+pub const EfiMemapRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*EfiMemapResponse,
+
+    pub fn getResponse(self: *const volatile EfiMemapRequest) ?*EfiMemapResponse {
+        return self.response;
+    }
+};
+
+pub const EfiMemapResponse = extern struct {
+    revision: u64,
+    memmap: *anyopaque,
+    memmap_size: u64,
+    desc_size: u64,
+    desc_version: u64,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
