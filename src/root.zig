@@ -656,6 +656,30 @@ pub const DeviceTreeBlobResponse = extern struct {
     device_tree_blob: *anyopaque,
 };
 
+pub const bootloader_performance_request_id: [4]u64 = common_magic ++ .{
+    0x6b50ad9bf36d13ad,
+    0xdc4c7e88fc759e17,
+};
+
+pub const BootloaderPerformanceRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*BootloaderPerformanceResponse,
+
+    pub fn getResponse(
+        self: *const volatile BootloaderPerformanceRequest,
+    ) ?*BootloaderPerformanceResponse {
+        return self.response;
+    }
+};
+
+pub const BootloaderPerformanceResponse = extern struct {
+    revision: u64,
+    reset_usec: u64,
+    init_usec: u64,
+    exec_usec: u64,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
