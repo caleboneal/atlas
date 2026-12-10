@@ -410,7 +410,7 @@ pub const MemmapEntry = extern struct {
     type: u64,
 };
 
-pub const entry_point_request_id = common_magic ++ .{
+pub const entry_point_request_id: [4]u64 = common_magic ++ .{
     0x13d86c035a1cd3e1,
     0x2b0caa89d8f3026a,
 };
@@ -432,7 +432,7 @@ pub const EntryPointResponse = extern struct {
     revision: u64,
 };
 
-pub const executable_file_request_id = common_magic ++ .{
+pub const executable_file_request_id: [4]u64 = common_magic ++ .{
     0xad97e90e83f1ed67,
     0x31eb5d1c5ff23b69,
 };
@@ -452,7 +452,7 @@ pub const ExecutableFileResponse = extern struct {
     executable_file: *File,
 };
 
-pub const module_request_id = common_magic ++ .{
+pub const module_request_id: [4]u64 = common_magic ++ .{
     0x3e7e279702be32af,
     0xca1c4f3bd1280cee,
 };
@@ -482,7 +482,7 @@ pub const ModuleResponse = extern struct {
     modules: [*]*File,
 };
 
-pub const rsdp_request_id = common_magic ++ .{
+pub const rsdp_request_id: [4]u64 = common_magic ++ .{
     0xc5e77b6b397e7b43,
     0x27637845accdcf3c,
 };
@@ -500,6 +500,27 @@ pub const RsdpRequest = extern struct {
 pub const RsdpResponse = extern struct {
     revision: u64,
     address: *anyopaque,
+};
+
+pub const smbios_request_id: [4]u64 = common_magic ++ .{
+    0x9e9046f11e095391,
+    0xaa4a520fefbde5ee,
+};
+
+pub const SmbiosRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*SmbiosResponse,
+
+    pub fn getResponse(self: *const volatile SmbiosRequest) ?*SmbiosResponse {
+        return self.response;
+    }
+};
+
+pub const SmbiosResponse = extern struct {
+    revision: u64,
+    entry_32: *anyopaque,
+    entry_64: *anyopaque,
 };
 
 const arch = switch (builtin.target.cpu.arch) {
