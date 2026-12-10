@@ -766,6 +766,28 @@ pub const FlantermFbInitParams = extern struct {
     rotation: u64,
 };
 
+pub const entropy_request_id: [4]u64 = common_magic ++ .{
+    0x65ea80255d5682c5,
+    0x9117240723f493eb,
+};
+
+pub const EntropyRequest = extern struct {
+    id: [4]u64,
+    revision: u64,
+    response: ?*EntropyResponse,
+    value_count: u64,
+
+    pub fn getResponse(self: *const volatile EntropyRequest) ?*EntropyResponse {
+        return self.response;
+    }
+};
+
+pub const EntropyResponse = extern struct {
+    revision: u64,
+    value_count: u64,
+    values: [*]u64,
+};
+
 const arch = switch (builtin.target.cpu.arch) {
     .x86_64, .aarch64, .riscv64, .loongarch64 => |supported| supported,
     else => @compileError("Architecture not supported by limine boot protocl"),
