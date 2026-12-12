@@ -349,7 +349,7 @@ pub const MpResponse = switch (arch) {
         cpu_count: u64,
         cpus: [*]*MpInfo,
     },
-    else => undefined,
+    else => unreachable,
 };
 
 pub const MpInfo = switch (arch) {
@@ -382,7 +382,7 @@ pub const MpInfo = switch (arch) {
         goto_address: GotoAddress,
         extra_argument: u64,
     },
-    else => undefined,
+    else => unreachable,
 };
 
 pub const GotoAddress = *const fn (*MpInfo) callconv(.c) void;
@@ -567,7 +567,7 @@ pub const EfiSystemTableRequest = extern struct {
     revision: u64,
     response: ?*EfiSystemTableResponse,
 
-    pub fn getRespones(self: *const volatile EfiSystemTableRequest) ?*EfiSystemTableResponse {
+    pub fn getResponse(self: *const volatile EfiSystemTableRequest) ?*EfiSystemTableResponse {
         return self.response;
     }
 };
