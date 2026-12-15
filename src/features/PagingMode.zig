@@ -1,15 +1,15 @@
 pub const Request = extern struct {
     id: [4]u64 = common_magic ++ .{ 0x95c1a0edab0944cb, 0xa4e5cb3842f7488a },
-    revision: u64,
+    revision: u64 = 0,
     response: ?*Response = null,
-    mode: Mode,
+    mode: Mode = default,
     /// Request revision 1+
-    max_mode: Mode,
+    max_mode: Mode = max,
     /// Request revision 1+
-    min_mode: Mode,
+    min_mode: Mode = min,
 
-    pub fn getResponse(self: *const volatile Request) ?*Response {
-        return self.response;
+    pub fn getResponse(self: *const volatile Request) ?*const volatile Response {
+        return request.response(self);
     }
 };
 
@@ -105,3 +105,4 @@ const arch = switch (@import("builtin").target.cpu.arch) {
 };
 
 const common_magic = @import("BaseRevision.zig").common_magic;
+const request = @import("../request.zig");

@@ -18,13 +18,13 @@
 /// including to hold the bootloader-provided stack pointer.
 pub const Request = extern struct {
     id: [4]u64 = common_magic ++ .{ 0x95a67b819a1b857e, 0xa0b61b723b6a73e0 },
-    revision: u64,
+    revision: u64 = 0,
     response: ?*Response = null,
     /// Bit 0: Enables x2APIC, if possible (x86-64 only)
-    flags: u64,
+    flags: u64 = 0,
 
-    pub fn getResponse(self: *const volatile Request) ?*Response {
-        return self.response;
+    pub fn getResponse(self: *const volatile Request) ?*const volatile Response {
+        return request.response(self);
     }
 };
 
@@ -38,6 +38,10 @@ pub const Response = switch (arch) {
         bsp_lapic_id: u32,
         cpu_count: u64,
         cpus: [*]*Info,
+
+        pub fn getCpus(self: *const @This()) []*Info {
+            return request.slice(*Info, self.cpus, self.cpu_count);
+        }
     },
     .aarch64 => extern struct {
         revision: u64,
@@ -45,6 +49,10 @@ pub const Response = switch (arch) {
         bsp_mpidr: u64,
         cpu_count: u64,
         cpus: [*]*Info,
+
+        pub fn getCpus(self: *const @This()) []*Info {
+            return request.slice(*Info, self.cpus, self.cpu_count);
+        }
     },
     .riscv64 => extern struct {
         revision: u64,
@@ -52,6 +60,10 @@ pub const Response = switch (arch) {
         bsp_hartid: u64,
         cpu_count: u64,
         cpus: [*]*Info,
+
+        pub fn getCpus(self: *const @This()) []*Info {
+            return request.slice(*Info, self.cpus, self.cpu_count);
+        }
     },
     .loongarch64 => extern struct {
         revision: u64,
@@ -59,6 +71,10 @@ pub const Response = switch (arch) {
         bsp_phys_id: u64,
         cpu_count: u64,
         cpus: [*]*Info,
+
+        pub fn getCpus(self: *const @This()) []*Info {
+            return request.slice(*Info, self.cpus, self.cpu_count);
+        }
     },
     else => unreachable,
 };
@@ -105,3 +121,4 @@ const arch = switch (@import("builtin").target.cpu.arch) {
 };
 
 const common_magic = @import("BaseRevision.zig").common_magic;
+const request = @import("../request.zig");

@@ -1,10 +1,10 @@
 pub const Request = extern struct {
     id: [4]u64 = common_magic ++ .{ 0x9d5827dcd881dd75, 0xa3148604f6fab11b },
-    revision: u64,
+    revision: u64 = 0,
     response: ?*Response = null,
 
-    pub fn getResponse(self: *const volatile Request) ?*Response {
-        return self.response;
+    pub fn getResponse(self: *const volatile Request) ?*const volatile Response {
+        return request.response(self);
     }
 };
 
@@ -13,6 +13,10 @@ pub const Response = extern struct {
     /// How many framebuffers are present
     framebuffer_count: u64,
     framebuffers: [*]*Framebuffer,
+
+    pub fn getFramebuffers(self: *const Response) []*Framebuffer {
+        return request.slice(*Framebuffer, self.framebuffers, self.framebuffer_count);
+    }
 };
 
 pub const MemoryModel = enum(u8) {
@@ -52,6 +56,11 @@ pub const Framebuffer = extern struct {
 
     // Response revision 2
     upright_rotation: Rotation,
+
+    /// Response revision 1+.
+    pub fn getModes(self: *const Framebuffer) []*VideoMode {
+        return request.slice(*VideoMode, self.modes, self.mode_count);
+    }
 };
 
 pub const VideoMode = extern struct {
@@ -69,3 +78,4 @@ pub const VideoMode = extern struct {
 };
 
 const common_magic = @import("BaseRevision.zig").common_magic;
+const request = @import("../request.zig");

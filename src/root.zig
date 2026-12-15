@@ -34,6 +34,29 @@
 //! The executable can internally use FP/SIMD, but when interfacing with the Limine boot protocol,
 //! the above are the expected ABIs.
 //!
+//! ## Placing requests
+//!
+//! Requests, markers, and the base revision tag must be 8-byte aligned in the loaded image.
+//! Export them into the conventional Limine linker sections so the bootloader can find them:
+//!
+//! ```zig
+//! export var limine_requests_start: atlas.RequestsStartMarker align(8) linksection(atlas.requests_start_section) = .{};
+//! export var limine_requests_end: atlas.RequestsEndMarker align(8) linksection(atlas.requests_end_section) = .{};
+//! export var base_revision: atlas.BaseRevision align(8) linksection(atlas.requests_section) = .init(atlas.latest_base_revision);
+//! export var memmap_request: atlas.Memmap.Request align(8) linksection(atlas.requests_section) = .{};
+//! ```
+//!
+//! Your linker script should `KEEP` these sections (commonly `.limine_requests_start`,
+//! `.limine_requests`, `.limine_requests_end`). Declare requests as `export var` (or otherwise
+//! referenced) so they are not discarded. Read responses through `getResponse` / volatile
+//! access — the bootloader writes them before transferring control.
+
+/// Linker section for Limine requests and the base revision tag.
+pub const requests_section = ".limine_requests";
+/// Linker section for the requests start delimiter.
+pub const requests_start_section = ".limine_requests_start";
+/// Linker section for the requests end delimiter.
+pub const requests_end_section = ".limine_requests_end";
 
 pub const RequestsStartMarker = extern struct {
     marker: [4]u64 = .{
@@ -53,6 +76,8 @@ pub const common_magic = base_revision.common_magic;
 pub const BaseRevision = base_revision.BaseRevision;
 /// Highest base revision specified by the protocol.
 pub const latest_base_revision = base_revision.latest;
+
+pub const request = @import("request.zig");
 
 pub const BootloaderInfo = @import("features/BootloaderInfo.zig");
 pub const ExecutableCmdline = @import("features/ExecutableCmdline.zig");

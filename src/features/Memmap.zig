@@ -1,10 +1,10 @@
 pub const Request = extern struct {
     id: [4]u64 = common_magic ++ .{ 0x67cf3d9d378a806f, 0xe304acdfc50c3c62 },
-    revision: u64,
+    revision: u64 = 0,
     response: ?*Response = null,
 
-    pub fn getResponse(self: *const volatile Request) ?*Response {
-        return self.response;
+    pub fn getResponse(self: *const volatile Request) ?*const volatile Response {
+        return request.response(self);
     }
 };
 
@@ -12,6 +12,10 @@ pub const Response = extern struct {
     revision: u64,
     entry_count: u64,
     entries: [*]*Entry,
+
+    pub fn getEntries(self: *const Response) []*Entry {
+        return request.slice(*Entry, self.entries, self.entry_count);
+    }
 };
 
 pub const Type = enum(u64) {
@@ -34,3 +38,4 @@ pub const Entry = extern struct {
 };
 
 const common_magic = @import("BaseRevision.zig").common_magic;
+const request = @import("../request.zig");

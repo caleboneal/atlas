@@ -1,10 +1,10 @@
 pub const Request = extern struct {
     id: [4]u64 = common_magic ++ .{ 0x5ceba5163eaaf6d6, 0x0a6981610cf65fcc },
-    revision: u64,
+    revision: u64 = 0,
     response: ?*Response = null,
 
-    pub fn getResponse(self: *const volatile Request) ?*Response {
-        return self.response;
+    pub fn getResponse(self: *const volatile Request) ?*const volatile Response {
+        return request.response(self);
     }
 };
 
@@ -21,3 +21,4 @@ pub fn addressIsPhysical(loaded_base_revision: u64) bool {
 }
 
 const common_magic = @import("BaseRevision.zig").common_magic;
+const request = @import("../request.zig");

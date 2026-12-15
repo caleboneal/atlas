@@ -15,7 +15,11 @@ const magic1: u64 = 0x6a7b384944536bdc;
 /// 3. requested revision (`revision`) — set to 0 if the requested revision is supported
 pub const BaseRevision = extern struct {
     magic: [2]u64 = .{ magic0, magic1 },
-    revision: u64,
+    revision: u64 = latest,
+
+    pub fn init(revision: u64) BaseRevision {
+        return .{ .revision = revision };
+    }
 
     /// `true` when the bootloader supports the requested base revision
     /// (`LIMINE_BASE_REVISION_SUPPORTED`).
