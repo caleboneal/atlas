@@ -23,7 +23,7 @@ pub const Request = extern struct {
     /// Bit 0: Enables x2APIC, if possible (x86-64 only)
     flags: u64 = 0,
 
-    pub fn getResponse(self: *const volatile Request) ?*const volatile Response {
+    pub fn getResponse(self: *const volatile Request) ?*?*const Response {
         return request.response(self);
     }
 };

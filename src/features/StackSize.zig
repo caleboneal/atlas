@@ -5,7 +5,7 @@ pub const Request = extern struct {
     /// Requested stack size in bytes (also used for MP processors)
     stack_size: u64,
 
-    pub fn getResponse(self: *const volatile Request) ?*const volatile Response {
+    pub fn getResponse(self: *const volatile Request) ?*?*const Response {
         return request.response(self);
     }
 };

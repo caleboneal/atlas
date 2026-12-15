@@ -48,8 +48,8 @@
 //!
 //! Your linker script should `KEEP` these sections (commonly `.limine_requests_start`,
 //! `.limine_requests`, `.limine_requests_end`). Declare requests as `export var` (or otherwise
-//! referenced) so they are not discarded. Read responses through `getResponse` / volatile
-//! access — the bootloader writes them before transferring control.
+//! referenced) so they are not discarded. Use `getResponse` (or otherwise volatile-load the
+//! request's `response` field) — the bootloader writes that pointer before transferring control.
 
 /// Linker section for Limine requests and the base revision tag.
 pub const requests_section = ".limine_requests";

@@ -2,9 +2,10 @@
 
 /// Volatile-load the `response` pointer from a Limine request.
 ///
-/// Pass a `*const volatile Request` (or compatible pointer). The returned
-/// response pointer is `*const volatile` so subsequent field reads are not
-/// assumed immutable by the compiler.
+/// Pass a `*const volatile Request` (or compatible pointer). Only the load of the
+/// request's `response` field is volatile — the bootloader writes that pointer before
+/// handoff. The returned response is a normal `*const` pointer; response memory is
+/// stable afterwards and should not force volatile access on every field read.
 pub fn response(req: anytype) ResponsePtr(@TypeOf(req)) {
     const Ptr = @TypeOf(req);
     const ptr_info = @typeInfo(Ptr);
@@ -12,9 +13,7 @@ pub fn response(req: anytype) ResponsePtr(@TypeOf(req)) {
 
     const Request = ptr_info.pointer.child;
     const volatile_req: *const volatile Request = @ptrCast(req);
-    const loaded = volatile_req.response;
-    if (loaded) |ptr| return @ptrCast(ptr);
-    return null;
+    return volatile_req.response;
 }
 
 fn ResponsePtr(comptime ReqPtr: type) type {
@@ -22,7 +21,7 @@ fn ResponsePtr(comptime ReqPtr: type) type {
     const optional_ptr = @FieldType(Request, "response");
     const raw_ptr = @typeInfo(optional_ptr).optional.child;
     const Response = @typeInfo(raw_ptr).pointer.child;
-    return ?*const volatile Response;
+    return ?*const Response;
 }
 
 /// Form a slice from a Limine count + many-pointer pair.

@@ -3,7 +3,7 @@ pub const Request = extern struct {
     revision: u64 = 0,
     response: ?*Response = null,
 
-    pub fn getResponse(self: *const volatile Request) ?*const volatile Response {
+    pub fn getResponse(self: *const volatile Request) ?*?*const Response {
         return request.response(self);
     }
 };
