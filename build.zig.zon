@@ -1,7 +1,11 @@
 .{
     .name = .atlas,
-    .version = "0.0.1",
-    .minimum_zig_version = "0.17.1",
-    .paths = .{""},
+    .version = "0.1.0",
     .fingerprint = 0x720ad60f206d9088,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
 }
