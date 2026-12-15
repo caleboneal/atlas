@@ -8,7 +8,7 @@ pub const Request = extern struct {
     /// Request revision 1+
     min_mode: Mode = min,
 
-    pub fn getResponse(self: *const volatile Request) ?*?*const Response {
+    pub fn getResponse(self: *const volatile Request) ?*const Response {
         return request.response(self);
     }
 };

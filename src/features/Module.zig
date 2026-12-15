@@ -16,7 +16,7 @@ pub const Request = extern struct {
     internal_module_count: u64 = 0,
     internal_modules: ?[*]*InternalModule = null,
 
-    pub fn getResponse(self: *const volatile Request) ?*?*const Response {
+    pub fn getResponse(self: *const volatile Request) ?*const Response {
         return request.response(self);
     }
 };

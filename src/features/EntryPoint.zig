@@ -6,7 +6,7 @@ pub const Request = extern struct {
     response: ?*Response = null,
     entry: EntryPoint,
 
-    pub fn getResponse(self: *const volatile Request) ?*?*const Response {
+    pub fn getResponse(self: *const volatile Request) ?*const Response {
         return request.response(self);
     }
 };

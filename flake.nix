@@ -2,7 +2,7 @@
   description = "A minimal Zig development environment";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     zig-overlay = {
       url = "github:mitchellh/zig-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -29,9 +29,20 @@
         in
         {
           default = pkgs.mkShell {
-            packages = [
-              pkgs.zigpkgs."0.17.1"
+            packages = with pkgs; [
+              zigpkgs."0.17.1"
+              qemu
+              OVMF.fd
+              limine-full
+              xorriso
+              mtools
             ];
+
+            shellHook = ''
+              export OVMF_CODE="${pkgs.OVMF.fd}/FV/OVMF_CODE.fd"
+              export OVMF_VARS="${pkgs.OVMF.fd}/FV/OVMF_VARS.fd"
+              export LIMINE_SHARE="${pkgs.limine-full}/share/limine"
+            '';
           };
         });
     };

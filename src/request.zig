@@ -6,13 +6,13 @@
 /// request's `response` field is volatile — the bootloader writes that pointer before
 /// handoff. The returned response is a normal `*const` pointer; response memory is
 /// stable afterwards and should not force volatile access on every field read.
-pub fn response(req: anytype) ResponsePtr(@TypeOf(req)) {
-    const Ptr = @TypeOf(req);
+pub fn response(request: anytype) ResponsePtr(@TypeOf(request)) {
+    const Ptr = @TypeOf(request);
     const ptr_info = @typeInfo(Ptr);
     if (ptr_info != .pointer) @compileError("expected a pointer to a Limine request");
 
     const Request = ptr_info.pointer.child;
-    const volatile_req: *const volatile Request = @ptrCast(req);
+    const volatile_req: *const volatile Request = @ptrCast(request);
     return volatile_req.response;
 }
 

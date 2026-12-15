@@ -1,0 +1,10 @@
+.{
+    .name = .framebuffer_gradient,
+    .version = "0.0.0",
+    .minimum_zig_version = "0.17.1",
+    .fingerprint = 0xbb6ca86b2891c535,
+    .dependencies = .{
+        .atlas = .{ .path = "../../" },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "main.zig", "linker.ld", "limine.conf" },
+}
